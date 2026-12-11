@@ -64,7 +64,12 @@ async function epochNames(secret) {
   return {room:room.slice(0,30),password,name};
 }
 
-export function mountMedia(container) {
+async function loadMediaSdk() {
+  await import('./vendor/vdo/vdoninja-sdk.js');
+  return window.VDONinjaSDK;
+}
+
+export function mountMedia(container,{loadSdk=loadMediaSdk}={}) {
   const panel=element('section','botc-call');
   panel.setAttribute('aria-label','Room audio and video');
   const header=element('div','botc-call-header');
@@ -94,7 +99,7 @@ export function mountMedia(container) {
     panel.hidden=!access;
     title.textContent=access?.observer?'Observe '+access.roomName:(access?.roomName || 'Room')+' call';
     sub.textContent=!joined?'Voice and video via VDO.Ninja · Ages 16+':
-      access?.observer?'Listening and viewing only':current?.ready?'Connected':
+      current?.needsRetry?'Media connection interrupted':access?.observer?'Listening and viewing only':current?.reconnecting?'Reconnecting…':current?.ready?'Connected':
       current?.failed?'Call unavailable':'Connecting to your room…';
     buttons.join.hidden=joined;buttons.leave.hidden=!joined;
     buttons.mic.hidden=buttons.camera.hidden=!joined || !!access?.observer;
@@ -104,7 +109,7 @@ export function mountMedia(container) {
       b.textContent=kind==='audio'?(on?'Mute mic':'Turn on mic'):(on?'Turn off camera':'Turn on camera');
       b.setAttribute('aria-pressed',String(on));
     }
-    buttons.retry.hidden=!joined || !current?.failed;
+    buttons.retry.hidden=!joined || !(current?.failed || current?.needsRetry);
     buttons.resume.hidden=!joined || !wasBlocked;
   }
   function allowed(s){return !disposed&&joined&&s===current&&!s.closed&&Date.now()<freshUntil;}
@@ -125,11 +130,11 @@ export function mountMedia(container) {
     // Stop capture synchronously before disconnect may flush network messages.
     for(const track of s.captures.values()){track.enabled=false;track.stop();}
     s.captures.clear();
+    for(const watch of s.watches?.values()||[])clearInterval(watch.timer);
     for(const t of s.tiles.values())t.remove();
     s.tiles.clear();
-    if(s.sdk) {
-      try{s.sdk.stopPublishing();}catch{}
-      try{Promise.resolve(s.sdk.disconnect()).catch(()=>{});}catch{}
+    for(const sdk of [s.publisher,s.sdk]){
+      if(sdk)try{Promise.resolve(sdk.disconnect()).catch(()=>{});}catch{}
     }
   }
   function leave() {
@@ -142,18 +147,52 @@ export function mountMedia(container) {
     wanted.audio=wanted.video=false;
     note('The call service could not connect. Reconnect to try again.');paint();
   }
+  function mediaWarning(s,id) {
+    if(!allowed(s)||!s.viewing.has(id))return;
+    const seat=s.seats.get(id);
+    if(!seat)return;
+    s.failedViews.add(id);s.needsRetry=true;
+    s.lastWarning='No audio or video arrived from '+seat.name+'. Select Reconnect call. If it persists, try a different network or a personal TURN relay in Connection settings.';
+    note(s.lastWarning);paint();
+  }
+  function clearWatch(s,id) {
+    clearInterval(s.watches.get(id)?.timer);s.watches.delete(id);
+    s.failedViews.delete(id);s.needsRetry=s.failedViews.size>0;
+    if(!s.needsRetry&&info.textContent===s.lastWarning)note();
+    paint();
+  }
+  function watchMedia(s,id) {
+    const watch={started:Date.now(),pc:null,timer:0,checking:false};
+    s.watches.set(id,watch);
+    watch.timer=setInterval(async()=>{
+      if(!allowed(s)||watch.checking)return;
+      watch.checking=true;
+      try{
+        // A negotiated track can exist even when ICE never finds a path.
+        const reports=watch.pc ? await watch.pc.getStats() : null;
+        if(!allowed(s)||s.watches.get(id)!==watch)return;
+        const flowing=reports&&Array.from(reports.values()).some(row=>row.type==='inbound-rtp'&&row.bytesReceived>0);
+        if(flowing)clearWatch(s,id);
+        else if(Date.now()-watch.started>=14000&&!s.failedViews.has(id))mediaWarning(s,id);
+      }catch{
+        if(allowed(s)&&Date.now()-watch.started>=14000&&!s.failedViews.has(id))mediaWarning(s,id);
+      }finally{watch.checking=false;}
+    },3000);
+    return watch;
+  }
   function wantView(s,id) {
     if(!allowed(s)||!s.ready||!s.known.has(id)||s.viewing.has(id)||id===s.ownStream)return;
     const seat=s.seats.get(id);
     if(!seat || seat.id===own?.id)return;
     s.viewing.add(id);
-    s.sdk.view(id,{audio:true,video:true,downloads:false,allowresources:false}).catch(()=>{
-      if(!allowed(s))return;
-      s.viewing.delete(id);
-      // Reannounce and room listings can re-establish the view after a failure.
-      if(s.known.has(id))note('Could not reach '+seat.name+'. Reconnect the call if this persists.');
-      buttons.retry.hidden=false;
-    });
+    const watch=watchMedia(s,id);
+    s.sdk.view(id,{audio:true,video:true,downloads:false,allowresources:false}).then(pc=>{
+      if(!allowed(s)||!pc||s.watches.get(id)!==watch)return;
+      watch.pc=pc;
+      pc.addEventListener('connectionstatechange',()=>{
+        if(pc.connectionState==='failed'&&allowed(s)&&s.viewing.has(id))mediaWarning(s,id);
+      });
+    }).catch(()=>{if(allowed(s))mediaWarning(s,id);});
   }
   function discover(s,id) {
     if(typeof id!=='string'||!/^s[\da-f]{40}_[\da-f]{16}$/.test(id)||s.known.size>64)return;
@@ -174,7 +213,7 @@ export function mountMedia(container) {
     }
     for(const [id,p] of s.seats) {
       if(!s.prefixes.has(id.split('_')[0])){
-        s.sdk?.stopViewing(id);s.seats.delete(id);s.known.delete(id);s.viewing.delete(id);forgetTile(s,p.id);
+        clearWatch(s,id);s.sdk?.stopViewing(id);s.seats.delete(id);s.known.delete(id);s.viewing.delete(id);forgetTile(s,p.id);
       }
     }
   }
@@ -186,7 +225,7 @@ export function mountMedia(container) {
         old.enabled=false;old.stop();s.captures.delete(kind);
         const local=s.tiles.get(own.id);
         local?.stream.removeTrack(old);local?.refresh();
-        if(s.published)await s.sdk.removeTrack(old);
+        if(s.published)await s.publisher.removeTrack(old);
         if(!s.captures.size)forgetTile(s,own.id);
       } else if(!old && wanted[kind]) {
         let capture;
@@ -198,13 +237,26 @@ export function mountMedia(container) {
         t.addEventListener('ended',()=>{if(allowed(s)&&s.captures.get(kind)===t){wanted[kind]=false;queueDevices(s);paint();}},{once:true});
         getTile(s,own,true).add(t);
         if(!s.published) {
+          s.ownStream=s.ownPrefix+'_'+crypto.randomUUID().replaceAll('-','').slice(0,16);
           s.stream=new MediaStream([t]);
-          await s.sdk.publish(s.stream,{streamID:s.ownStream,room:s.names.room,password:s.names.password,
-            media:{video:{maxBitrate:280000},audio:{maxBitrate:32000}}});
+          // Distinct viewer and publisher sessions keep opposite-direction
+          // negotiations independent when two seats turn cameras on together.
+          const publisher=new s.SDK(s.options);
+          s.publisher=publisher;
+          publisher.addEventListener('reconnectFailed',()=>{if(s.publisher===publisher)failed(s);});
+          await timed(publisher.connect(),16000);
+          if(!allowed(s))return;
+          await timed(publisher.publish(s.stream,{streamID:s.ownStream,room:s.names.room,password:s.names.password,
+            media:{video:{maxBitrate:280000},audio:{maxBitrate:32000}}}),16000);
           if(!allowed(s))return;s.published=true;
-        } else await s.sdk.addTrack(t,s.stream);
+        } else await s.publisher.addTrack(t,s.stream);
       }
       if(!allowed(s))return;
+    }
+    if(!s.captures.size && !wanted.audio && !wanted.video && s.published && allowed(s)) {
+      const publisher=s.publisher;
+      s.publisher=null;s.published=false;
+      await publisher.disconnect();
     }
     paint();
   }
@@ -221,19 +273,19 @@ export function mountMedia(container) {
   async function start() {
     if(disposed||!joined||!access||current||Date.now()>=freshUntil)return;
     const s={closed:false,ready:false,failed:false,known:new Set(),viewing:new Set(),seats:new Map(),prefixes:new Map(),
-      tiles:new Map(),captures:new Map(),devices:Promise.resolve(),rosterGeneration:0};
+      tiles:new Map(),captures:new Map(),peerStreams:new Map(),activeStreams:new Map(),watches:new Map(),failedViews:new Set(),devices:Promise.resolve(),rosterGeneration:0};
     current=s;paint();
     try{
-      await import('./vendor/vdo/vdoninja-sdk.js');
+      s.SDK=await loadSdk();
       s.names=await epochNames(access.secret);
       if(!allowed(s))return;
       const prefix=(await s.names.name('seat',own.id)).slice(0,40);
-      const suffix=crypto.randomUUID().replaceAll('-','').slice(0,16);
-      s.ownStream='s'+prefix+'_'+suffix;
+      s.ownPrefix='s'+prefix;
       if(!allowed(s))return;
       const relay=loadRelay();
-      s.sdk=new window.VDONinjaSDK({password:s.names.password,salt:'clocktower_media_v1',
-        ...(relay?{turnServers:[{urls:relay.url,username:relay.username,credential:relay.credential}]}:{})});
+      s.options={password:s.names.password,salt:'clocktower_media_v1',
+        ...(relay?{turnServers:[{urls:relay.url,username:relay.username,credential:relay.credential}]}:{})};
+      s.sdk=new s.SDK(s.options);
       await updateSeats(s);
       if(!allowed(s))return;
       const listing=e=>{
@@ -251,8 +303,32 @@ export function mountMedia(container) {
         if(!allowed(s))return;
         const id=e.detail.streamID, seat=s.seats.get(id),t=e.detail.track;
         if(!seat||seat.id===own.id||!s.viewing.has(id)||!t)return;
-        getTile(s,seat).add(t);
+        if(e.detail.uuid)s.peerStreams.set(e.detail.uuid,id);
+        const previous=s.activeStreams.get(seat.id);
+        if(previous&&previous!==id) {
+          clearWatch(s,previous);s.sdk.stopViewing(previous);
+          s.viewing.delete(previous);s.known.delete(previous);s.seats.delete(previous);
+          forgetTile(s,seat.id);
+        }
+        s.activeStreams.set(seat.id,id);
+        const target=getTile(s,seat);
+        target.add(t);
+        t.addEventListener('ended',()=>{
+          if(allowed(s)&&s.tiles.get(seat.id)===target&&target.stream.getTracks().every(track=>track.readyState==='ended'))forgetTile(s,seat.id);
+        },{once:true});
       });
+      s.sdk.addEventListener('peerDisconnected',e=>{
+        if(!allowed(s)||e.detail.type==='publisher')return;
+        const id=e.detail.streamID||s.peerStreams.get(e.detail.uuid);
+        const seat=s.seats.get(id);
+        if(!seat||s.activeStreams.get(seat.id)!==id)return;
+        clearWatch(s,id);forgetTile(s,seat.id);s.activeStreams.delete(seat.id);
+        // Keep permission for SDK-managed recovery of the same publication.
+        // A fresh publication will be identified by its new random suffix.
+      });
+      s.sdk.addEventListener('disconnected',()=>{if(allowed(s)){s.reconnecting=true;paint();}});
+      s.sdk.addEventListener('reconnected',()=>{if(allowed(s)){s.reconnecting=false;paint();}});
+      s.sdk.addEventListener('reconnectFailed',()=>failed(s));
       // A room/listing subscription does not advertise a publisher. The SDK
       // publishes only after a user has explicitly enabled an input device.
       await timed(s.sdk.connect(),16000);
@@ -260,7 +336,8 @@ export function mountMedia(container) {
       await timed(s.sdk.joinRoom({room:s.names.room,password:s.names.password}),14000);
       if(!allowed(s))return;
       s.ready=true;
-      for(const id of s.known)wantView(s,id);
+      await updateSeats(s);
+      if(!allowed(s))return;
       queueDevices(s);paint();
     }catch{failed(s);}
   }
@@ -290,7 +367,7 @@ export function mountMedia(container) {
       if(disposed||!joined)return;
       leave();note('The table connection paused. Rejoin the call when your room reconnects.');
     },LEASE_MS);
-    if(joined&&!current)start();else if(rosterChanged && current?.ready)updateSeats(current).catch(()=>{});
+    if(joined&&!current)start();else if(rosterChanged && current?.names)updateSeats(current).catch(()=>{});
     paint();
   }
   function dispose(){
