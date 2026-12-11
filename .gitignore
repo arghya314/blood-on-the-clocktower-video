@@ -1,0 +1,9 @@
+.blood-on-the-clocktower-publish.json
+.env
+.env.*
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+*.sqlite*
+*.html.bak
