@@ -20,15 +20,13 @@ export function conversationControls({getView, esc, btn, label, open, close, sen
     const watching=v.me.isHost && v.me.monitorRoomId===r.id;
     const names=roomDetails(v,r);
     let actions='';
-    if(active(v)) {
-      if(v.me.isHost) {
-        if(!watching && !inside) actions+=roomButton('chat-observe',r.id,'Observe silently','botc-primary');
-        if(!inside) actions+=roomButton('chat-enter',r.id,'Enter openly');
-        else actions+=roomButton('chat-leave','town','Return to town');
-      } else if(pending && !inside) {
-        actions+=roomButton('chat-review',r.id,'Review invitation','botc-primary');
-      } else if(inside) actions+=roomButton('chat-leave','town','Return to town');
-    }
+    if(v.me.isHost) {
+      if(!watching && !inside) actions+=roomButton('chat-observe',r.id,'Observe silently','botc-primary');
+      if(active(v) && !inside) actions+=roomButton('chat-enter',r.id,'Enter openly');
+      if(active(v) && inside) actions+=roomButton('chat-leave','town','Return to town');
+    } else if(active(v) && pending && !inside) {
+      actions+=roomButton('chat-review',r.id,'Review invitation','botc-primary');
+    } else if(active(v) && inside) actions+=roomButton('chat-leave','town','Return to town');
     const count=r.memberIds.filter(id=>id!=='host').length;
     const state=(watching?' · Observing':inside?' · You are here':pending?' · You’re invited':'')+(freeSeats(r)===0?' · Full':'');
     return '<article class="chat-card'+(inside||pending||watching?' chat-emphasis':'')+'" aria-label="'+esc(r.name)+'"><div class="chat-card-head"><h3>'+esc(r.name)+'</h3><span>'+count+' / '+r.capacity+'</span></div><p class="chat-byline">Opened by '+esc(nameOf(v,r.creatorId))+state+'</p>'+names+(actions?'<div class="botc-actions">'+actions+'</div>':'')+'</article>';
@@ -42,10 +40,15 @@ export function conversationControls({getView, esc, btn, label, open, close, sen
       ? btn('chat-create','Create room','botc-primary',eligible(v).length===0)
       : openRooms && v.me.isHost ? btn('chat-recall','Recall everyone','botc-primary') : '';
     const monitorInfo=monitor ? '<div class="chat-monitor"><span>You are observing <strong>'+esc(roomById(v,monitor)?.name || 'Town square')+'</strong> silently.</span>'+btn('chat-unmonitor','Stop observing','botc-quiet')+'</div>' : '';
-    const townObs=openRooms && v.me.isHost && v.me.roomId!=='town' && monitor!=='town' ? roomButton('chat-observe','town','Observe silently') : '';
+    const townObs=v.me.isHost && v.me.roomId!=='town' && monitor!=='town' ? roomButton('chat-observe','town','Observe silently') : '';
     const townCard='<article class="chat-card" aria-label="Town square"><div class="chat-card-head"><h3>Town square</h3><span>'+town.length+' present</span></div><p class="chat-byline">'+(v.me.roomId==='town'?'You are here':'Main room')+'</p><dl class="chat-people"><dt>In room</dt><dd>'+people(v,town)+'</dd></dl>'+(townObs?'<div class="botc-actions">'+townObs+'</div>':'')+'</article>';
     const hint=!openRooms&&!v.recall?'<p class="chat-summary">The town is gathered for the rest of this day.</p>':'';
     return '<section class="chat-directory" aria-label="Conversation rooms"><header class="chat-directory-head"><div><p class="botc-eyebrow">DAY '+v.day+'</p><h2>Conversation rooms</h2></div>'+headingAction+'</header>'+monitorInfo+hint+'<div class="chat-grid">'+townCard+rooms.map(r=>roomCard(v,r)).join('')+'</div></section>';
+  }
+  function invitations() {
+    const v=getView();
+    if(!active(v) || v.me.isHost) return '';
+    return (v.chatRooms || []).filter(r=>r.pendingIds.includes(v.me.id)).map(r=>'<div class="chat-incoming"><span><strong>'+esc(nameOf(v,r.creatorId))+'</strong> invited you to <strong>'+esc(r.name)+'</strong>.</span><button type="button" class="botc-btn" data-act="chat-review" data-id="'+esc(r.id)+'" aria-label="Review invitation to '+esc(r.name)+'">Review invitation</button></div>').join('');
   }
   function createForm() {
     const v=getView(), choices=eligible(v);
@@ -107,5 +110,5 @@ export function conversationControls({getView, esc, btn, label, open, close, sen
     }
     send({type:'createChat',name:String(data.get('chatName')).trim(),capacity:Number(data.get('chatSize')),inviteeIds});
   }
-  return {render,click,submit,selectionChanged,refreshDialog};
+  return {render,invitations,click,submit,selectionChanged,refreshDialog};
 }

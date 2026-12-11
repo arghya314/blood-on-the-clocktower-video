@@ -43,7 +43,7 @@ export function startRoom(session) {
   if (lobby) lobby.hidden = true;
   let view = session.view, tab = 'table', selection = '', reveal = false, list = false, grimoire = false;
   let modal = null, active = true, busy = false, epoch = 0, timer = null, toastTimer = null, lastError = '', first = true;
-  let seenMessages = new Set(), media = null, mediaUnavailable = false;
+  let seenMessages = new Set(), media = null, mediaUnavailable = false, lastInvitations='';
   let recallTimer=null, recallKey=null, recallEnd=0, recallExpired=false;
   const api = '/api/rooms/'+encodeURIComponent(session.code);
   const get = sel => root.querySelector(sel);
@@ -62,7 +62,10 @@ export function startRoom(session) {
   }
   current={dispose};
   function leave() {
+    const leftRoom=view?.phase==='day' && !view.recall && (view.me.roomId!=='town' || view.me.monitorRoomId);
     dispose(); current=null;
+    if(leftRoom) void request(api+'/action',{type:'leaveChat'}).catch(()=>{});
+
     if(lobby) lobby.hidden=false;
     window.dispatchEvent(new CustomEvent('blood-on-the-clocktower:leave',{detail:{code:session.code}}));
   }
@@ -211,7 +214,10 @@ export function startRoom(session) {
     if(!view?.recall || !active) return;
     const remaining=Math.max(0,Math.ceil((recallEnd-performance.now())/1000));
     const counter=get('[data-recall-seconds]');
-    if(counter && counter.textContent!==String(remaining)) counter.textContent=String(remaining);
+    if(counter && counter.textContent!==String(remaining)) {
+      counter.textContent=String(remaining);
+      get('[data-recall-unit]').textContent=remaining===1?'second':'seconds';
+    }
     if(remaining===0 && !recallExpired) {
       recallExpired=true; media?.suspend(); schedule(0);
     }
@@ -224,22 +230,27 @@ export function startRoom(session) {
     const until=performance.now()+Math.max(0,recall.deadline-recall.serverNow);
     if(recallKey!==recall.deadline) {
       recallKey=recall.deadline; recallEnd=until; recallExpired=false; bar.hidden=false;
-      bar.innerHTML='<strong>Returning to town in <span data-recall-seconds></span> seconds</strong><span>'+(recall.endsDay?'Conversation rooms close as night begins.':'All conversation rooms will close.')+'</span>';
+      bar.innerHTML='<strong>Returning to town in <span data-recall-seconds></span> <span data-recall-unit>seconds</span></strong><span>'+(recall.endsDay?'Conversation rooms close as night begins.':'All conversation rooms will close.')+'</span>';
       clearInterval(recallTimer); recallTimer=setInterval(drawCountdown,200);
     } else recallEnd=Math.min(recallEnd,until);
     drawCountdown();
   }
+  function mediaFallback() {
+    media?.dispose(); media=null; mediaUnavailable=true;
+    get('#table-media').innerHTML='<div class="chat-media-error"><p>Audio and video could not open.</p>'+btn('mediaRetry','Retry audio and video')+'</div>';
+  }
   function confirmMedia() {
-    if(!recallExpired) media?.update(view);
+    if(recallExpired || !media) return;
+    try { media.update(view); } catch { mediaFallback(); }
   }
   function attachMedia() {
-    try { media=mountMedia(get('#table-media')); mediaUnavailable=false; }
-    catch { mediaUnavailable=true; get('#table-media').innerHTML='<div class="chat-media-error"><p>Audio and video could not open.</p>'+btn('mediaRetry','Retry audio and video')+'</div>'; }
+    const panel=get('#table-media'); panel.replaceChildren();
+    try { media=mountMedia(panel); mediaUnavailable=false; } catch { mediaFallback(); }
   }
   function render() {
     if(!active || !view) return;
     if(first) {
-      root.innerHTML='<div class="botc-shell"><div class="botc-room-header"></div><div class="chat-recall-banner" role="status" hidden></div><section id="table-media" aria-label="Audio and video"></section><div class="botc-screen"></div><div class="botc-flash" role="status" hidden></div><dialog class="botc-dialog"></dialog></div>';
+      root.innerHTML='<div class="botc-shell"><div class="botc-room-header"></div><div class="chat-recall-banner" role="status" hidden></div><section class="chat-inbox" aria-label="Your room invitations" aria-live="polite" hidden></section><section id="table-media" aria-label="Audio and video"></section><div class="botc-screen"></div><div class="botc-flash" role="status" hidden></div><dialog class="botc-dialog"></dialog></div>';
       first=false; document.title=view.title+' · Blood on the Clocktower'; attachMedia();
     }
     const screen=get('.botc-screen'), header=get('.botc-room-header');
@@ -247,6 +258,11 @@ export function startRoom(session) {
     const prev=focused?{act:focused.dataset.act,id:focused.dataset.id,key:focused.dataset.key}:null;
     const thread=get('.botc-thread'), scroll=thread?thread.scrollTop:null, atEnd=!thread||thread.scrollHeight-thread.scrollTop-thread.clientHeight<20;
     header.innerHTML=top();
+    const invitations=chats.invitations();
+    if(invitations!==lastInvitations) {
+      const inbox=get('.chat-inbox'); inbox.hidden=!invitations; inbox.innerHTML=invitations;
+      lastInvitations=invitations;
+    }
     screen.innerHTML=chats.render()+'<div class="botc-layout">'+board()+consoleView()+'</div>';
     if(prev) Array.from(root.querySelectorAll('.botc-room-header [data-act],.botc-screen [data-act]')).find(el=>el.dataset.act===prev.act && el.dataset.id===prev.id && el.dataset.key===prev.key)?.focus({preventScroll:true});
     const freshThread=get('.botc-thread'); if(freshThread) freshThread.scrollTop=atEnd?freshThread.scrollHeight:scroll;

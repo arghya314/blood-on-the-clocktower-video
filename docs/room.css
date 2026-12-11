@@ -258,3 +258,8 @@
 #room .chat-recall-banner[hidden] {display:none}
 #room .chat-recall-banner > span {color:var(--ink);font-size:.9rem}
 #room .chat-media-error {display:flex; flex-wrap:wrap; align-items:center; gap:.6rem}
+#room .chat-inbox {margin:0 0 .75rem; display:grid; gap:.4rem}
+#room .chat-inbox[hidden] {display:none}
+#room .chat-incoming {background:#322830; border:1px solid #866e62; border-radius:7px; padding:.5rem .75rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem 1rem}
+#room .chat-incoming strong {color:#f2deb9; overflow-wrap:anywhere}
+#room .chat-incoming .botc-btn {font-size:.9rem; min-height:36px}
