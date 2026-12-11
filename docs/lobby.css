@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark;
+  --botc-ink: #17131b;
+  --botc-paper: #f6ecda;
+  --botc-gold: #dfb872;
+  --botc-rose: #d99aaa;
+  --botc-muted: #c2b4ba;
+  --botc-edge: clamp(1.25rem, 6.2vw, 7rem);
+  --botc-serif: Georgia, 'Palatino Linotype', Palatino, serif;
+  --botc-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+* { box-sizing: border-box }
+html { min-width: 280px; min-height: 100%; background: var(--botc-ink) }
+body { margin: 0; background: var(--botc-ink); color: var(--botc-paper); font-family: var(--botc-sans); line-height: 1.5; min-height: 100vh }
+[hidden] { display: none !important }
+.botc-sprites { width: 0; height: 0; position: absolute; overflow: hidden; pointer-events: none }
+:is(.botc-header, #lobby, .botc-lobby-dialog, .botc-status) svg:not(.botc-sprites) { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: block }
+:is(.botc-header, #lobby, .botc-lobby-dialog) button { font: inherit; color: inherit; cursor: pointer }
+:is(.botc-header, #lobby, .botc-lobby-dialog) :is(button,input):focus-visible { outline: 2px solid var(--botc-gold); outline-offset: 4px }
+.botc-header { position: relative; z-index: 2; background: #19151c; border-bottom: 1px solid #65503f69 }
+.botc-header-inner,.botc-hero-inner,.botc-lobby-inner { max-width: 1600px; margin-inline: auto; padding-inline: var(--botc-edge) }
+.botc-header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+.botc-wordmark,.botc-footer-brand { font: 500 1.9rem/1 var(--botc-serif); letter-spacing: -.045em; display: inline-flex; align-items: center; gap: .68rem }
+.botc-brand-mark { display:grid; place-items:center; width: 37px; height: 40px; color:var(--botc-gold) }
+.botc-brand-mark svg { width: 31px; height: 35px; stroke-width: 1.42 !important }
+.botc-guide-button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; background: transparent; border: 0; padding: .5rem .12rem .5rem .6rem; font-size: .95rem !important; color: #e0d5c7 !important }
+.botc-guide-button svg,.botc-video-link svg { width: 19px; height: 19px; color: #c8b79e }
+.botc-guide-button:hover,.botc-video-link:hover { color: white !important }
+.botc-hero { position: relative; isolation: isolate; overflow: hidden; background: #211922 }
+.botc-hero-art { position: absolute; z-index: -1; inset: 0; background: url('./art.webp') center 6% / cover no-repeat }
+.botc-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: linear-gradient(0deg, var(--botc-ink) 0%, rgba(23,19,27,.76) 4%, rgba(23,19,27,.24) 15%, transparent 35%), linear-gradient(90deg, rgba(23,19,27,.94) 0%, rgba(23,19,27,.79) 18%, rgba(23,19,27,.4) 40%, rgba(23,19,27,.04) 63%, transparent 90%) }
+.botc-hero-inner { min-height: clamp(410px, 35.2vw, 535px); padding-top: clamp(56px,5vw,85px); padding-bottom: 4.4rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center }
+.botc-kicker { color: var(--botc-gold); font-size: .76rem; font-weight: 650; letter-spacing: .2em; line-height: 1.25; text-transform: uppercase; display: inline-flex; align-items: center; gap: .8rem }
+.botc-kicker span { width: 36px; height: 1px; background: linear-gradient(90deg, #a58254, #dfb872); position: relative }
+.botc-kicker span::after { content:''; width: 5px; height: 5px; background: var(--botc-gold); position:absolute; right:0; top:-2px; transform:rotate(45deg) }
+.botc-hero h1 { margin: 1.15rem 0 1.25rem -.045em; font: 400 clamp(5rem,6.85vw,7.3rem)/.91 var(--botc-serif); letter-spacing: -.062em; color: #f5e8d3; text-shadow: 0 2px 22px #20152144 }
+.botc-hero h1 em { display: block; color: #e5c798; font-weight: inherit; font-style: italic; letter-spacing: -.069em }
+.botc-hero p { font-size: clamp(1rem, 1.26vw, 1.2rem); line-height: 1.65; color: #d9cbd0; max-width: 49%; margin: 0 }
+.botc-lobby-inner { position: relative; padding-top: clamp(.75rem, 1.6vw, 1.6rem); padding-bottom: 1.4rem }
+.botc-lobby-actions { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2.2vw, 2rem) }
+.botc-lobby-card { --card-color: var(--botc-gold); --card-line: #695744; position: relative; display: flex; align-items: flex-start; gap: clamp(1.05rem,1.65vw,1.75rem); padding: clamp(1.4rem,2.6vw,2.7rem); border: 1px solid var(--card-line); border-radius: 12px; background: linear-gradient(115deg, #312823, #211c21 73%); box-shadow: 0 11px 30px #100b1017 }
+.botc-join-card { --card-color: #d29aaa; --card-line: #59434d; background: linear-gradient(115deg, #30232d, #241d26 73%) }
+.botc-emblem { display: grid; place-items: center; flex: 0 0 auto; margin-top:.2rem; width: clamp(48px,4.7vw,71px); aspect-ratio: 1; position: relative; color: var(--card-color); border: 1px solid color-mix(in srgb, var(--card-line) 83%, transparent); border-radius: 50%; background: #17131b3b }
+.botc-emblem::before { content:''; position:absolute; inset:3px; border:1px solid color-mix(in srgb,var(--card-line) 42%,transparent); border-radius:50% }
+.botc-emblem svg { width: 77%; height: 77%; stroke-width: 1.45 !important }
+.botc-lobby-card-text { flex:1; min-width:0 }
+.botc-lobby-card h2,.botc-lobby-dialog h2 { font: 400 clamp(1.8rem,2.32vw,2.55rem)/1.16 var(--botc-serif); margin:0; letter-spacing:-.045em }
+.botc-lobby-card p { color: #c5b9be; font-size: 1rem; line-height: 1.54; max-width: 33ch; margin: .55rem 0 1.4rem }
+.botc-lobby-btn { border: 1px solid transparent; border-radius: 6px; min-height: 43px; padding: .58rem 1.1rem; display: inline-flex; justify-content: center; align-items: center; gap: .48rem; font-size: .94rem !important; font-weight: 620 !important; line-height: 1.3 !important; transition: background-color .15s, border-color .15s }
+.botc-lobby-btn svg { width: 17px; height: 17px; stroke-width: 1.8 !important }
+.botc-lobby-btn-gold { background: #e0bb7f; border-color: #e8c994; color: #2b2018 !important }
+.botc-lobby-btn-gold:hover { background: #ebcfa0 }
+.botc-lobby-btn-rose { background: #4b3542; color: #f4dce3 !important; border-color: #795364 }
+.botc-lobby-btn-rose:hover { background: #5c4050; border-color: #ae7b8c }
+.botc-lobby-btn:disabled { cursor: wait; opacity: .7 }
+.botc-footer { margin-top: clamp(1.8rem, 3.4vw,3.3rem); padding-top: 1.1rem; border-top: 1px solid #443940; display:flex; align-items: center; justify-content: space-between; gap: 1rem; color: #a89ba1 }
+.botc-footer-brand { font-size: 1.04rem; gap: .45rem; letter-spacing: -.025em }
+.botc-footer-brand svg { width: 14px; height: 17px }
+.botc-video-link,.botc-resume button { font-size: .89rem !important; gap: .55rem; display: inline-flex; align-items: center; border: 0; background: transparent; padding: .5rem .12rem; min-height:44px }
+.botc-video-link svg { width: 16px; height:16px; color:inherit }
+.botc-resume { margin:1rem 0 0; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.65rem 1rem; color:#d2c3bc; border:1px solid #594b48; border-radius:7px; background:#201b21 }
+.botc-resume button { color:var(--botc-gold) !important; text-decoration:underline; text-underline-offset:3px }
+.botc-lobby-dialog { padding:0; width:min(460px,calc(100% - 2rem)); max-height: calc(100dvh - 2rem); color: var(--botc-paper); border:1px solid #735e52; border-radius:12px; box-shadow:0 24px 100px #050307a8; background:linear-gradient(130deg,#302630,#201b23); overflow:auto }
+.botc-lobby-dialog::backdrop { background:#0c0912c9; backdrop-filter:blur(4px) }
+.botc-lobby-dialog-inner { position:relative; padding:clamp(1.5rem,4.5vw,2.1rem) }
+.botc-close { position:absolute; top:12px; right:12px; height:40px; width:40px; display:grid; place-items:center; border:1px solid transparent; border-radius:50%; background:transparent; color:#d7c8d1 !important }
+.botc-close:hover { background:#463741 }
+.botc-close svg { width:21px; height:21px }
+.botc-lobby-dialog h2 { padding-right:2.05rem; font-size:2rem }
+.botc-lobby-dialog h3 { margin:1.15rem 0 .35rem; font-size:1.02rem; font-weight:600; color:#efd4a4 }
+.botc-lobby-dialog p { margin:.62rem 0 1.1rem; color:var(--botc-muted); font-size:1rem; line-height:1.57 }
+.botc-lobby-dialog form { display:grid; gap:.85rem; margin-top:1.25rem }
+.botc-lobby-dialog label { display:grid; gap:.35rem; font-size:.93rem; color:#eadde0 }
+.botc-lobby-dialog .botc-field-label small { font-size:.83rem; color:#b3a5ad }
+.botc-lobby-dialog input { background:#1d1820; color:var(--botc-paper); border:1px solid #655563; font:inherit; line-height:1.35; min-height:45px; border-radius:5px; width:100%; padding:.65rem .8rem }
+.botc-lobby-dialog input::placeholder { color:#a99ca5; opacity:1 }
+.botc-lobby-dialog #botc-code { text-transform:uppercase; letter-spacing:.13em; font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+.botc-lobby-dialog .botc-form-error { color:#ffbac8; font-size:.94rem; margin:0 }
+.botc-lobby-dialog .botc-form-button { margin-top:.4rem; width:100% }
+.botc-help-steps { padding-left:1.45rem; margin:1.15rem 0 0; color:#d4c6ce }
+.botc-help-steps li { padding-left:.22rem; margin:.78rem 0 }
+.botc-help-steps li::marker { color:#debb89 }
+.botc-help-steps strong { color:#efe1d1; font-weight:600 }
+.botc-help-link { margin-top:.65rem; border:0; padding:.4rem 0; background:transparent; color:var(--botc-gold) !important; text-decoration:underline; text-underline-offset:3px }
+.botc-status,.botc-noscript { z-index:8; position:fixed; left:50%; transform:translateX(-50%); bottom:1.25rem; background:#392e38; color:var(--botc-paper); border:1px solid #a3826b; border-radius:7px; padding:.7rem 1rem; line-height:1.4; font-size:.93rem; width:max-content; max-width:calc(100vw - 2rem); box-shadow:0 4px 20px #07050970 }
+@media (max-width:840px) {
+  :root { --botc-edge:clamp(1.35rem,4vw,2.5rem) }
+  .botc-header-inner { min-height:66px }
+  .botc-hero-inner { min-height:405px; padding-top:3.3rem; padding-bottom:3.3rem }
+  .botc-hero h1 { font-size:clamp(4.5rem,9.3vw,5.8rem) }
+  .botc-lobby-card { padding:1.35rem 1.2rem; gap:.9rem }
+  .botc-emblem { width:44px }
+  .botc-lobby-card p { font-size:.96rem }
+  .botc-wide-break { display:none }
+}
+@media (max-width:650px) {
+  .botc-header-inner { min-height:62px }
+  .botc-wordmark { font-size:1.55rem; gap:.45rem }
+  .botc-brand-mark { width:27px; height:33px }
+  .botc-brand-mark svg { width:24px; height:29px }
+  .botc-guide-button { font-size:.87rem !important }
+  .botc-guide-button svg { width:17px; height:17px }
+  .botc-hero-art { background-position:67% 19% }
+  .botc-hero::after { background:linear-gradient(0deg,var(--botc-ink),rgba(23,19,27,.64) 8%,transparent 42%),linear-gradient(90deg,rgba(23,19,27,.88),rgba(23,19,27,.68) 30%,rgba(23,19,27,.33) 62%,rgba(23,19,27,.05)) }
+  .botc-hero-inner { min-height:369px; padding-block:3rem 2.6rem }
+  .botc-kicker { font-size:.71rem; gap:.65rem }
+  .botc-kicker span { width:26px }
+  .botc-hero h1 { font-size:clamp(4.2rem,13.5vw,5.45rem); margin:1rem 0 1.1rem }
+  .botc-hero p { max-width:min(73%,25rem); font-size:.98rem; line-height:1.55 }
+  .botc-lobby-inner { padding-top:.5rem; padding-bottom:1rem }
+  .botc-lobby-actions { grid-template-columns:1fr; gap:.85rem }
+  .botc-lobby-card { padding:1.3rem; gap:1.1rem; border-radius:9px }
+  .botc-emblem { width:51px }
+  .botc-lobby-card h2 { font-size:1.85rem }
+  .botc-lobby-card p { margin:.4rem 0 .9rem; max-width:36ch }
+  .botc-footer { margin-top:1.5rem; padding-top:.65rem }
+}
+@media(max-width:350px) {
+  .botc-lobby-card { padding:1.05rem; gap:.75rem }
+  .botc-emblem { width:40px }
+  .botc-hero p { max-width:88% }
+  .botc-kicker { letter-spacing:.14em }
+}
+@media(min-width:1800px) {
+  .botc-hero-art { background-position:center 13% }
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.botc-header,#lobby,.botc-lobby-dialog) * { transition:none !important }
+}
+.botc-setup-links { padding-top:.55rem; margin-bottom:0 !important }
+.botc-setup-links a { display:inline-block; padding:.3rem 0; font-size:.9rem; color:var(--botc-gold); text-underline-offset:3px }
+
+.botc-help-links { display:flex; flex-wrap:wrap; column-gap:1.15rem }
+.botc-help-links .botc-help-link,.botc-clear-relay { font-size:.92rem !important }
+.botc-clear-relay { justify-self:start; margin-top:0 }
+
+/* Keep the full game title legible beside the guide on small screens. */
+.botc-wordmark { min-width:0; font-size:clamp(1.25rem,2.65vw,1.9rem); line-height:1.05 }
+.botc-wordmark .botc-brand-mark { flex:none }
+@media(max-width:480px) {
+  .botc-header-inner { gap:.45rem; padding-inline:1rem }
+  .botc-wordmark { font-size:clamp(1.13rem,4.8vw,1.45rem); gap:.38rem }
+  .botc-guide-button { flex:none; padding-inline:.2rem; gap:.3rem }
+  .botc-footer { flex-wrap:wrap }
+}
+@media(max-width:650px) {
+  .botc-hero h1 { font-size:clamp(3.2rem,11.9vw,4.8rem) }
+}
+
+.botc-resume {flex-wrap:wrap}
+#botc-saved-seat {max-width:100%; min-width:0; padding:.45rem .6rem; border:1px solid #65545d; border-radius:5px; color:var(--botc-ink,#f2e7d6); background:#2c252d; font:inherit}
+.botc-invite-seats {margin-top:1rem; padding-top:.9rem; border-top:1px solid #51414b}
+.botc-invite-seats p {margin:0}
+.botc-invite-seats button {margin-right:1.1rem}
+
+.botc-lobby-dialog .botc-join-notice {margin:0; padding:.65rem .8rem; color:var(--botc-paper); border-left:2px solid var(--botc-gold); background:#302831; font-size:.92rem}

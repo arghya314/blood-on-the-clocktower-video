@@ -1,0 +1,260 @@
+#room {
+  --panel: #211c24;
+  --line: #4e4147;
+  --soft-line: #3e343c;
+  --ink: #f4e9d8;
+  --muted: #c3b4be;
+  --gold: #dfb872;
+  --rose: #d7a1af;
+  min-width: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 12% 0%, #34252d70, transparent 43rem), #18141b;
+}
+#room .botc-shell {max-width: 1536px; margin: 0 auto; padding: 1rem var(--botc-edge, 5vw) 3.5rem}
+#room .botc-screen, #room .botc-heading > div, #room .botc-layout > *, #room .botc-pane-head > div {min-width: 0}
+#room :is(h1,h2,h3,p,ol,dl,dd) {margin: 0}
+#room :is(h1,h2,h3) {font-family: var(--botc-serif, Georgia, serif); font-weight: 400; overflow-wrap: anywhere}
+#room :is(button,input,select,textarea) {font: inherit; color: inherit}
+#room button:not(:disabled), #room a {cursor: pointer; -webkit-tap-highlight-color: transparent}
+#room :is(button,a,input,textarea,select):focus-visible {outline: 2px solid #f0cf91; outline-offset: 3px}
+#room button:disabled {cursor: not-allowed; opacity: .5}
+#room .botc-top, #room .botc-heading, #room .botc-top-actions, #room .botc-board-head, #room .botc-board-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: .65rem;
+}
+#room .botc-top {margin-bottom: 1.5rem}
+#room .botc-heading {margin-block: .5rem 1.7rem; align-items: center}
+#room .botc-heading h1 {font-size: clamp(2.4rem, 4.2vw, 4.6rem); letter-spacing: -.055em; line-height: 1.07; margin: .45rem 0}
+#room .botc-eyebrow {display: inline-flex; align-items: center; gap: .45rem; font: 650 .76rem/1.3 var(--botc-sans, sans-serif); letter-spacing: .16em; color: var(--gold)}
+#room .botc-eyebrow span {color: #8b7266}
+#room .botc-sub, #room .botc-muted, #room .botc-caption {color: var(--muted); overflow-wrap: anywhere; line-height: 1.55}
+#room .botc-caption {font-size: .9rem}
+#room .botc-pill {flex: none; display: inline-flex; align-items: center; gap: .5rem; border: 1px solid #65513c; color: #edcf99; background: #302820; font-size: .91rem; border-radius: 99px; padding: .45rem .82rem}
+#room :is(.botc-btn,.botc-iconbtn) {
+  display: inline-flex; align-items: center; justify-content: center; gap: .48rem;
+  min-height: 42px; padding: .58rem .95rem; border: 1px solid #69575e; color: #f3e6dd;
+  background: #30272f; border-radius: 6px; font-weight: 600; line-height: 1.25;
+  text-decoration: none; text-align: center; overflow-wrap: anywhere;
+}
+#room .botc-btn:hover:not(:disabled), #room .botc-iconbtn:hover {border-color: #b09177; background-color: #3b3034}
+#room .botc-gold, #room .botc-primary {background: #dfb978; border-color: #ebca93; color: #291e16}
+#room :is(.botc-gold,.botc-primary):hover:not(:disabled) {background: #efce94; border-color: #f4dab1}
+#room .botc-quiet {border-color: transparent; background: transparent; color: #d6c9c9}
+#room .botc-top > .botc-quiet {padding-inline-start: .35rem}
+#room .botc-danger {background: #3d252e; color: #f1bac8; border-color: #734654}
+#room .botc-danger:hover:not(:disabled) {background: #512e39; border-color: #b36e82}
+#room .botc-iconbtn {width: 40px; padding: 0; border-radius: 50%; flex: none; color: #d5bb96; background: #282129}
+#room .botc-btn svg, #room .botc-iconbtn svg {flex: none}
+#room .botc-layout {display: grid; grid-template-columns: minmax(0,1.58fr) minmax(290px,1fr); gap: clamp(1rem,2.3vw,2.3rem); align-items: start}
+#room .botc-board, #room .botc-console {
+  border: 1px solid var(--line); border-radius: 11px;
+  background: linear-gradient(145deg,#2a222c 0%,var(--panel) 52%,#1d1920 100%);
+  box-shadow: 0 14px 35px #09071025;
+}
+#room .botc-board {background: radial-gradient(ellipse at 50% 43%,#342b35 0%,#282129 42%,#231d25 69%);}
+#room .botc-board-head {margin: 0; padding: 1.15rem clamp(1rem,2vw,1.65rem) 1rem; border-bottom: 1px solid var(--soft-line)}
+#room .botc-board-head > svg {color: var(--gold); flex: none}
+#room .botc-section-title {letter-spacing: -.035em; font-size: clamp(1.6rem,2.2vw,2.12rem); line-height: 1.12; margin-top: .25rem}
+#room .botc-board-foot {border-top: 1px solid var(--soft-line); padding: .7rem clamp(.8rem,2vw,1.65rem)}
+#room .botc-meta {display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .92rem}
+#room .botc-meta svg {color: #c7a57e}
+#room .botc-orbit {
+  --avatar-d: clamp(39px,4.45vw,64px);
+  position: relative; width: min(100%, 640px); aspect-ratio: 1.14;
+  margin: .7rem auto; isolation: isolate; container-type: inline-size;
+}
+#room .botc-orbit.botc-dense {--avatar-d: clamp(29px,3.65vw,46px)}
+#room .botc-orbit.botc-crowded {--avatar-d: clamp(23px,2.7vw,34px)}
+#room .botc-ring {
+  position: absolute; inset: 11% 10%; z-index: -1; border: 1px solid #93745592; border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #211b22, inset 0 0 0 5px #745e4a80, 0 0 0 4px #1e19213b;
+  background: radial-gradient(ellipse closest-side, #30252d77 12%,#47353a33 75%,#271f285c);
+}
+#room .botc-ring::before {
+  content: ''; position: absolute; inset: 6%; border: 1px dashed #a58a6b4f; border-radius: 50%;
+}
+#room .botc-ring::after {
+  content: ''; position: absolute; inset: 9%; border: 1px solid #9d79592f; border-radius: 50%;
+}
+#room .botc-center {
+  position: absolute; inset: 31% 23%; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: .3rem; text-align: center; pointer-events: none; overflow-wrap: anywhere;
+}
+#room .botc-phase-icon {
+  display: grid; place-items: center; width: clamp(40px,7.6cqw,58px); aspect-ratio: 1;
+  background: #31282b; color: var(--gold); border: 1px solid #94724e; border-radius: 50%;
+  outline: 1px solid #81684969; outline-offset: 3px; margin-bottom: .45rem;
+}
+#room .botc-phase-icon svg {width: 59%; height: 59%}
+#room .botc-center strong {font: 400 clamp(1.5rem,5.5cqw,2.55rem)/1.08 var(--botc-serif,Georgia,serif); letter-spacing: -.04em}
+#room .botc-center > span:last-child {font-size: .88rem; line-height: 1.4; color: var(--muted)}
+#room .botc-seat {
+  position: absolute; top: var(--y); left: var(--x); transform: translate(-50%,-50%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .2rem; width: clamp(52px,17%,96px); padding: 0; border: 0;
+  background: transparent; color: var(--ink); text-align: center; line-height: 1.18; border-radius: 6px;
+}
+#room .botc-seat.botc-empty {color: #b5a6ad}
+#room .botc-avatar {
+  width: var(--avatar-d); height: var(--avatar-d); border-radius: 50%; position: relative; flex: none;
+  display: grid; place-items: center; color: #f0d4af; border: 1px solid #ba9870;
+  background: radial-gradient(circle at 34% 25%,#695040,#382b2e 72%);
+  box-shadow: inset 0 0 0 2px #423437,inset 0 0 0 3px #b49a744d,0 3px 5px #0e0b10a6;
+  font: 400 clamp(1rem,4cqw,1.6rem)/1 var(--botc-serif,Georgia,serif); letter-spacing: -.065em;
+}
+#room button.botc-seat:hover .botc-avatar, #room .botc-selected .botc-avatar {outline: 2px solid var(--gold); outline-offset: 2px}
+#room .botc-self .botc-avatar {border-color: #d7a0b2; color: #ffe3e9; background: radial-gradient(circle at 34% 25%,#785460,#3e2b35 72%)}
+#room .botc-empty .botc-avatar {background: #272129; color: #bda991; border: 1px dashed #80695e; box-shadow: inset 0 0 0 3px #2f262d}
+#room .botc-dead .botc-avatar {color: #c6bac6; background: #39323e; border-color: #938197}
+#room .botc-dead .botc-avatar::after {content: ''; position: absolute; inset: 49% 7% auto; height: 2px; background: #e1c3cfa6; transform: rotate(-42deg)}
+#room .botc-seat-name {
+  max-width: 100%; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-weight: 550; font-size: .89rem; padding-inline: 2px; text-shadow: 0 0 4px #1b161e;
+}
+#room .botc-mini {display: inline-flex; align-items: center; gap: .14rem; font-size: .72rem; color: #f7c1cf; text-shadow: 0 1px 2px #211622}
+#room .botc-dense .botc-seat {width: min(13.2%,78px)}
+#room .botc-crowded .botc-seat {width: min(10%,64px)}
+#room .botc-dense .botc-seat-name {font-size: .8rem}
+#room .botc-crowded .botc-seat-name {font-size: .75rem}
+#room .botc-roster {padding: .8rem 1.25rem; max-height: 32rem; overflow-y: auto}
+#room .botc-roster-row {width: 100%; text-align: left; display: grid; grid-template-columns: 2.3rem minmax(0,1fr) auto; align-items: center; gap: .4rem; padding: .7rem .25rem; border: 0; border-bottom: 1px solid var(--soft-line); background: transparent}
+#room .botc-roster-row:hover {background: #3a2d37}
+#room .botc-roster-row span {overflow-wrap: anywhere}
+#room .botc-roster-no, #room .botc-roster-row small {color: #c7b49e; font-size: .86rem}
+#room .botc-tabs {display: flex; width: 100%; padding-inline: .6rem; border-bottom: 1px solid var(--soft-line)}
+#room .botc-tab {flex: 1; background: none; padding: .72rem .23rem .67rem; border: 0; border-bottom: 2px solid transparent; color: #c4b5bf; font-size: .9rem; font-weight: 550; min-width: 0}
+#room .botc-tab:hover {color: var(--ink)}
+#room .botc-tab.is-on {color: #f2d5a2; border-bottom-color: var(--gold); background: linear-gradient(0deg,#cba9770f,transparent)}
+#room .botc-counter {background: #e7bb90; color: #231c1a; padding: .08em .32em; border-radius: 5px; font-size: .74rem}
+#room .botc-pane {padding: clamp(1.05rem,2vw,1.55rem); min-width: 0}
+#room .botc-pane-head {display: flex; align-items: flex-start; gap: .85rem; margin-bottom: 1.05rem}
+#room .botc-pane-head h3 {font-size: clamp(1.5rem,2vw,1.85rem); line-height: 1.16; letter-spacing: -.035em; margin: .1rem 0 .3rem}
+#room .botc-pane-head .botc-muted {font-size: .96rem}
+#room .botc-pane-glyph {display: grid; place-items: center; width: 39px; height: 39px; flex: none; border-radius: 50%; color: var(--gold); background: #382e2e; border: 1px solid #5d493b}
+#room .botc-stack {display: grid; gap: .6rem}
+#room .botc-stack + .botc-caption, #room .botc-caption + .botc-stack {margin-top: .85rem}
+#room .botc-role-box {padding: 1rem; margin-top: 1.2rem; border: 1px solid #6c4e5d; background: linear-gradient(130deg,#3c2a37,#2a212c); border-radius: 8px}
+#room .botc-role-box .botc-eyebrow {color: #e0b0c0; margin-bottom: .55rem}
+#room .botc-role-reveal {width: 100%; background: transparent; border: 0; padding: .45rem 0; display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; text-align: left}
+#room .botc-role-reveal strong, #room .botc-outcome {font: 400 1.45rem/1.22 var(--botc-serif,Georgia,serif); overflow-wrap: anywhere}
+#room .botc-role-reveal small {font-size: .87rem; color: #d8bac8}
+#room .botc-outcome {margin: .5rem 0 1rem; color: #f0cf92}
+#room .botc-vote-count {display: flex; gap: .75rem; align-items: center; padding: .8rem 1rem; margin-bottom: .8rem; border-radius: 7px; border: 1px solid #63513f; background: #302729}
+#room .botc-vote-count strong {font: 400 2.6rem/1 var(--botc-serif,Georgia,serif); color: var(--gold)}
+#room .botc-vote-count span {font-size: .9rem; line-height: 1.3; color: #d4c4b7}
+#room .botc-log {list-style: none; padding: 0 0 0 .65rem; max-height: 27rem; overflow: auto}
+#room .botc-log li {border-left: 1px solid #725e58; position: relative; padding: .2rem .25rem .85rem 1rem; color: var(--muted); overflow-wrap: anywhere}
+#room .botc-log li::before {content: ''; width: 7px; height: 7px; border-radius: 50%; background: #bb9772; position: absolute; top: .67rem; left: -4px}
+#room .botc-thread {display: flex; flex-direction: column; gap: .55rem; max-height: 24rem; overflow: auto; margin: .7rem 0 1rem}
+#room .botc-bubble {align-self: flex-start; max-width: 93%; padding: .62rem .8rem; border: 1px solid #544352; border-radius: 8px; background: #302633; overflow-wrap: anywhere}
+#room .botc-bubble.botc-mine {align-self: flex-end; background: #372c2c; border-color: #685041}
+#room .botc-bubble strong {display: block; font-size: .83rem; color: #d9bca5; margin-bottom: .2rem}
+#room .botc-bubble p {white-space: pre-wrap; line-height: 1.45}
+#room .botc-script {margin: .5rem 0 1rem; max-height: 27rem; overflow: auto}
+#room .botc-script dt {font-weight: 620; color: #f3d5a7; padding-top: .7rem; border-top: 1px solid var(--soft-line); overflow-wrap: anywhere}
+#room .botc-script dd {color: var(--muted); padding: .15rem 0 .7rem; white-space: pre-wrap; overflow-wrap: anywhere}
+#room .botc-new-script {background: transparent; color: var(--gold); padding: .6rem .05rem; border: 0; text-decoration: underline; text-underline-offset: 3px}
+#room .botc-dialog {width: min(490px,calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; color: var(--ink); border: 1px solid #8c7467; border-radius: 11px; background: linear-gradient(125deg,#342a33,#231d26); box-shadow: 0 25px 90px #0b0810b0}
+#room .botc-dialog::backdrop {background: #0c0912bf; backdrop-filter: blur(4px)}
+#room .botc-fields {padding: clamp(1.15rem,4vw,1.75rem); margin: 0; display: grid; gap: .92rem; min-width: 0}
+#room .botc-dialog-top {display: flex; align-items: center; justify-content: space-between; gap: .65rem}
+#room .botc-dialog-top h2 {font-size: clamp(1.65rem,4vw,2.1rem); padding: 0; line-height: 1.12}
+#room .botc-dialog-top .botc-iconbtn {width: 36px; min-height: 36px; border-color: #594953}
+#room .botc-label {min-width: 0; display: grid; gap: .35rem; font-size: .94rem; color: #eadce1}
+#room .botc-label :is(input,select,textarea) {width: 100%; max-width: 100%; min-height: 44px; padding: .65rem .72rem; border: 1px solid #766171; border-radius: 6px; background: #211b23; color: var(--ink); font: inherit; line-height: 1.4}
+#room .botc-label textarea {resize: vertical}
+#room .botc-label select {appearance: none; padding-right: 2rem; background-image: linear-gradient(45deg,transparent 50%,#c7b5ab 50%),linear-gradient(135deg,#c7b5ab 50%,transparent 50%); background-position: calc(100% - 16px) 51%,calc(100% - 11px) 51%; background-size: 5px 5px; background-repeat: no-repeat}
+#room .botc-label input[readonly] {color: #d9c1a8}
+#room .botc-actions {display: flex; flex-wrap: wrap; gap: .4rem}
+#room .botc-actions .botc-btn {font-size: .86rem !important; padding: .45rem .6rem}
+#room .botc-choice {display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid var(--soft-line); padding: .35rem .1rem; font-size: .95rem; overflow-wrap: anywhere}
+#room .botc-choice input {min-height: auto; width: 19px; height: 19px; flex: none; accent-color: #dfb872}
+#room .botc-choices {max-height: 38dvh; overflow: auto; border: 1px solid var(--soft-line); border-radius: 5px; padding: .3rem .65rem}
+#room .botc-invite-code {padding: .5rem .8rem; border: 1px dashed #94764e; color: #efcf9a; background: #302a29; border-radius: 7px; font: 600 clamp(1.3rem,5vw,1.9rem)/1.4 ui-monospace,Consolas,monospace; letter-spacing: .2em; text-align: center}
+#room .botc-form-error {color: #ffd0d8; font-size: .93rem}
+#room .botc-form-error:empty {display: none}
+#room .botc-flash, #room .botc-callout {padding: .75rem .95rem; color: var(--ink); background: #393038; border: 1px solid #a88b70; border-radius: 7px}
+#room .botc-flash {position: fixed; z-index: 9; bottom: 1.1rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); box-shadow: 0 5px 20px #09070d77}
+#room .botc-callout {margin-block: 0 1rem}
+#room .botc-error {color: #ffd5dd; background: #402a35; border-color: #ae6e80}
+@media (max-width: 860px) {
+  #room .botc-shell {padding-inline: clamp(1rem,3.5vw,2rem)}
+  #room .botc-layout {grid-template-columns: minmax(0,1.3fr) minmax(260px,1fr); gap: .9rem}
+  #room .botc-dense, #room .botc-crowded {--avatar-d: 30px}
+}
+@media (max-width: 710px) {
+  #room .botc-layout {grid-template-columns: 1fr}
+  #room .botc-shell {padding-top: .7rem}
+  #room .botc-top {margin-bottom: 1rem}
+  #room .botc-heading {margin-bottom: 1.1rem}
+  #room .botc-orbit {max-width: 480px; --avatar-d: clamp(36px,9.5vw,52px)}
+  #room .botc-console {margin-bottom: 1rem}
+  #room .botc-top-actions {gap: .25rem}
+  #room .botc-top .botc-btn {font-size: .87rem !important; padding-inline: .56rem}
+}
+@media (max-width: 860px) and (min-width: 711px), (max-width: 520px) {
+  #room .botc-orbit.botc-dense {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(58px,1fr)); gap: .6rem .15rem;
+    width: 100%; max-width: none; aspect-ratio: auto; padding: 0 .65rem;
+  }
+  #room .botc-orbit.botc-dense .botc-center {position: static; grid-column: 1 / -1; inset: auto; padding: .5rem .4rem .75rem; gap: .2rem}
+  #room .botc-orbit.botc-dense .botc-center .botc-phase-icon, #room .botc-orbit.botc-dense .botc-ring {display: none}
+  #room .botc-orbit.botc-dense .botc-seat {position: static; transform: none; width: 100%; align-self: start; min-height: 44px; max-width: 100%; min-width: 0}
+  #room .botc-orbit.botc-dense .botc-avatar {--avatar-d: 32px}
+  #room .botc-orbit.botc-dense .botc-seat-name {font-size: .8rem}
+}
+@media (max-width: 430px) {
+  #room .botc-top .botc-top-actions .botc-quiet span {display: none}
+  #room .botc-top-actions .botc-quiet {width: 42px}
+  #room .botc-heading {align-items: flex-start; gap: .5rem}
+  #room .botc-pill {margin-top: .16rem; font-size: .81rem; padding: .35rem .6rem}
+  #room .botc-orbit {aspect-ratio: 1.03; margin-block: .5rem}
+  #room .botc-seat-name {font-size: .78rem}
+  #room .botc-center > span:last-child {font-size: .78rem; max-width: 14ch}
+  #room .botc-mini {font-size: .66rem}
+  #room .botc-roster {padding-inline: .7rem}
+}
+@media (max-width: 350px) {
+  #room .botc-shell {padding-inline: .7rem}
+  #room .botc-tab {font-size: .85rem}
+  #room .botc-board-foot {flex-wrap: wrap}
+}
+#room .botc-board-actions {display: flex; align-items: center; justify-content: flex-end; gap: .4rem}
+#room .botc-roles-toggle {font-size: .84rem !important; padding-inline: .5rem; border: 1px solid #57474c}
+#room .botc-roles-toggle[aria-pressed=true] {color: #f2d5a3; background: #3b302b; border-color: #927858}
+#room .botc-roster-role {display: block; margin-top: .14rem; color: var(--gold); font-size: .84rem; font-weight: 450}
+#room .botc-mini.botc-character {display: block; color: #edcf9a; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+#room .botc-label input[type=file] {padding: .42rem; min-width: 0; font-size: .87rem; overflow: hidden; text-overflow: ellipsis}
+#room .botc-label input[type=file]::file-selector-button {font: inherit; border: 1px solid #75606a; border-radius: 4px; background: #392d37; color: var(--ink); padding: .25rem .4rem; margin-right: .5rem}
+#room .botc-new-script {margin-bottom: .5rem}
+@media (max-width: 860px) and (min-width: 711px), (max-width: 395px) {
+  #room .botc-board .botc-board-head {flex-wrap: wrap; gap: .5rem}
+  #room .botc-board .botc-board-head > div:first-child {flex: 1 1 96px}
+  #room .botc-board-actions {gap: .25rem}
+  #room .botc-roles-toggle {padding-inline: .36rem; font-size: .8rem !important}
+  #room .botc-board-actions .botc-iconbtn {width: 35px; min-height: 39px}
+}
+
+#room #table-media:not(:empty), #room .chat-directory {margin:0 0 clamp(1.15rem,2vw,1.75rem)}
+#room .chat-directory {padding:clamp(.9rem,2vw,1.45rem); background:#251e28; border:1px solid var(--line); border-radius:11px}
+#room .chat-directory-head,#room .chat-card-head,#room .chat-monitor {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.65rem}
+#room .chat-directory h2 {font-size:clamp(1.55rem,2.3vw,2.1rem); letter-spacing:-.025em; margin-top:.15rem}
+#room .chat-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.7rem; margin-top:1rem}
+#room .chat-card {min-width:0; padding:.85rem 1rem; border:1px solid #564651; border-radius:8px; background:#211c24}
+#room .chat-card.chat-emphasis {border-color:#8a735c; background:linear-gradient(130deg,#332930,#272229)}
+#room .chat-card h3 {font-size:1.4rem}
+#room .chat-card-head span {color:#e4c590; font-size:.88rem}
+#room .chat-byline,#room .chat-summary,#room .chat-chooser small {color:var(--muted); overflow-wrap:anywhere}
+#room .chat-byline {font-size:.88rem; margin:.2rem 0 .6rem}
+#room .chat-summary {margin:.45rem 0 0}
+#room .chat-people {display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:.22rem .7rem; font-size:.94rem; line-height:1.45; margin:.35rem 0 .5rem}
+#room .chat-people dt {color:var(--muted)}
+#room .chat-people dd {overflow-wrap:anywhere}
+#room .chat-card .botc-actions {margin-top:.65rem}
+#room .chat-chooser {padding:.6rem .75rem; min-width:0; border:1px solid var(--line); border-radius:6px}
+#room .chat-chooser .botc-choices {margin-top:.4rem}
+#room .chat-monitor,#room .chat-recall-banner,#room .chat-media-error {padding:.65rem 1rem; border:1px solid #806a53; background:#302720; color:#efcf98; border-radius:8px}
+#room .chat-monitor {margin-top:.65rem}
+#room .chat-recall-banner {position:sticky; top:.5rem; z-index:3; display:flex; gap:.4rem 1rem; flex-wrap:wrap; align-items:center; margin:0 0 .8rem; box-shadow:0 3px 14px #120d14a6}
+#room .chat-recall-banner[hidden] {display:none}
+#room .chat-recall-banner > span {color:var(--ink);font-size:.9rem}
+#room .chat-media-error {display:flex; flex-wrap:wrap; align-items:center; gap:.6rem}

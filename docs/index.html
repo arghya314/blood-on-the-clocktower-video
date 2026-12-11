@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131b">
+  <meta name="description" content="Play Blood on the Clocktower with friends at a private online table. Host a game, share an invite, and talk face to face in the town square or a smaller conversation room.">
+  <title>Blood on the Clocktower</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./lobby.css">
+  <link rel="stylesheet" href="./room.css">
+  <link rel="stylesheet" href="./media.css">
+</head>
+<body>
+  <svg class="botc-sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="botc-bell" viewBox="0 0 32 36"><path d="M4 26.5c3.2-3 4.1-6.1 4.1-13a7.9 7.9 0 0 1 15.8 0c0 6.9.9 10 4.1 13zM3.4 29h25.2M12.6 32a3.8 3.8 0 0 0 6.8 0M14.2 4.7V3a1.8 1.8 0 0 1 3.6 0v1.7M12 15c0-3.5 1.1-5 3.2-5.8"/></symbol>
+    <symbol id="botc-book" viewBox="0 0 24 24"><path d="M12 6.4C9.6 4.4 6.6 4 2.8 5.1v13.4c3.6-1.1 6.6-.6 9.2 1.3 2.6-1.9 5.6-2.4 9.2-1.3V5.1c-3.8-1.1-6.8-.7-9.2 1.3Zm0 0v13"/></symbol>
+    <symbol id="botc-candles" viewBox="0 0 56 56"><path d="M24.5 27.5h7v18h-7zM26.2 20.5c-2.4-3 1.5-7 2.2-11 1.7 2.2 4.4 8.2 1.5 11-1 1-2.8 1-3.7 0ZM28 23v4M11 33h6v7h-6zM13 27.8c-2-2.2.7-5.3 1.4-8 1.7 2.3 3 5.7 1.3 7.8-.8.9-2 .9-2.7.2ZM14 30v2M39 33h6v7h-6zM41 27.8c-2-2.2.7-5.3 1.4-8 1.7 2.3 3 5.7 1.3 7.8-.8.9-2 .9-2.7.2ZM42 30v2M9 41h11m16 0h11M14 42c0 4 4 5 10.5 4m17.5-4c0 4-4 5-10.5 4M28 46v4m-6 1h12"/></symbol>
+    <symbol id="botc-key" viewBox="0 0 56 56"><g transform="rotate(38 28 28)"><path d="M25.5 26.5a8.7 8.7 0 1 1 5 0V47h-5zM30.5 42H37v-4h-6.5M30.5 46h4"/><path d="m28 13 3 3-3 3-3-3zM23 28h10"/></g></symbol>
+    <symbol id="botc-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="botc-enter" viewBox="0 0 24 24"><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13M3 12h11m-4-4 4 4-4 4"/></symbol>
+    <symbol id="botc-voice" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12h2a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 1-2ZM20 12h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-1-2Z"/></symbol>
+    <symbol id="botc-close-glyph" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header class="botc-header">
+    <div class="botc-header-inner">
+      <div class="botc-wordmark" aria-label="Blood on the Clocktower"><span class="botc-brand-mark"><svg aria-hidden="true"><use href="#botc-bell"/></svg></span>Blood on the Clocktower</div>
+      <nav aria-label="Tabletop help">
+        <button class="botc-guide-button" type="button" data-open="guide"><svg aria-hidden="true"><use href="#botc-book"/></svg><span>How to play</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="lobby">
+    <section class="botc-hero" aria-labelledby="botc-hero-title">
+      <div class="botc-hero-art" aria-hidden="true"></div>
+      <div class="botc-hero-inner">
+        <div class="botc-kicker"><span></span>The town square</div>
+        <h1 id="botc-hero-title">Blood on the <em>Clocktower</em></h1>
+        <p>Gather face to face in the town square. Break into smaller rooms to compare stories before the next vote.</p>
+      </div>
+    </section>
+    <div class="botc-lobby-inner">
+      <section class="botc-lobby-actions" aria-label="Start playing">
+        <article class="botc-lobby-card botc-host-card">
+          <div class="botc-emblem"><svg aria-hidden="true"><use href="#botc-candles"/></svg></div>
+          <div class="botc-lobby-card-text">
+            <h2>Create a table</h2>
+            <p>Take the Storyteller’s seat and invite your friends to play.</p>
+            <button class="botc-lobby-btn botc-lobby-btn-gold" type="button" data-open="create"><svg aria-hidden="true"><use href="#botc-plus"/></svg>Create table</button>
+          </div>
+        </article>
+        <article class="botc-lobby-card botc-join-card">
+          <div class="botc-emblem"><svg aria-hidden="true"><use href="#botc-key"/></svg></div>
+          <div class="botc-lobby-card-text">
+            <h2>Join a live table</h2>
+            <p>Enter your room code and your name to take a seat.</p>
+            <button class="botc-lobby-btn botc-lobby-btn-rose" type="button" data-open="join"><svg aria-hidden="true"><use href="#botc-enter"/></svg>Join with code</button>
+          </div>
+        </article>
+      </section>
+      <aside class="botc-resume" id="botc-resume" hidden><span id="botc-resume-text"></span><button type="button" id="botc-resume-button">Return to table</button></aside>
+      <footer class="botc-footer">
+        <span class="botc-footer-brand"><svg aria-hidden="true"><use href="#botc-bell"/></svg>Unofficial tabletop for friends</span>
+        <button class="botc-video-link" type="button" data-open="voice"><svg aria-hidden="true"><use href="#botc-voice"/></svg>Audio and video</button>
+      </footer>
+    </div>
+  </main>
+  <main id="room" hidden></main>
+  <div class="botc-status" id="botc-status" role="status" aria-live="polite" hidden></div>
+
+  <dialog class="botc-lobby-dialog" id="botc-dialog" aria-labelledby="botc-lobby-dialog-title">
+    <div class="botc-lobby-dialog-inner">
+      <button class="botc-close" id="botc-close" type="button" aria-label="Close dialog"><svg aria-hidden="true"><use href="#botc-close-glyph"/></svg></button>
+      <div id="botc-dialog-content"></div>
+    </div>
+  </dialog>
+  <noscript><p class="botc-noscript">Turn on JavaScript to create or join a live table.</p></noscript>
+  <script src="./vendor/peerjs.min.js"></script>
+  <script type="module" src="./lobby.js"></script>
+</body>
+</html>
