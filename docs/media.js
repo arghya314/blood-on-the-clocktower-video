@@ -195,7 +195,12 @@ export function mountMedia(container,{loadSdk=loadMediaSdk}={}) {
     }).catch(()=>{if(allowed(s))mediaWarning(s,id);});
   }
   function discover(s,id) {
-    if(typeof id!=='string'||!/^s[\da-f]{40}_[\da-f]{16}$/.test(id)||s.known.size>64)return;
+    if(typeof id!=='string'||!/^s[\da-f]{40}_[\da-f]{16}$/.test(id))return;
+    if(!s.known.has(id)&&s.known.size>=64){
+      const unused=Array.from(s.known).find(address=>!s.viewing.has(address));
+      if(!unused)return;
+      s.known.delete(unused);s.seats.delete(unused);
+    }
     s.known.add(id);wantView(s,id);
   }
   async function updateSeats(s) {
@@ -321,10 +326,16 @@ export function mountMedia(container,{loadSdk=loadMediaSdk}={}) {
         if(!allowed(s)||e.detail.type==='publisher')return;
         const id=e.detail.streamID||s.peerStreams.get(e.detail.uuid);
         const seat=s.seats.get(id);
-        if(!seat||s.activeStreams.get(seat.id)!==id)return;
-        clearWatch(s,id);forgetTile(s,seat.id);s.activeStreams.delete(seat.id);
-        // Keep permission for SDK-managed recovery of the same publication.
-        // A fresh publication will be identified by its new random suffix.
+        if(!seat)return;
+        // The SDK includes the viewer direction for an exhausted ICE path.
+        // An ordinary publisher goodbye carries its UUID and needs no notice.
+        if(e.detail.type==='viewer')mediaWarning(s,id);
+        else {
+          clearWatch(s,id);s.known.delete(id);s.viewing.delete(id);s.seats.delete(id);
+          if(e.detail.uuid)s.peerStreams.delete(e.detail.uuid);
+        }
+        if(s.activeStreams.get(seat.id)!==id)return;
+        forgetTile(s,seat.id);s.activeStreams.delete(seat.id);
       });
       s.sdk.addEventListener('disconnected',()=>{if(allowed(s)){s.reconnecting=true;paint();}});
       s.sdk.addEventListener('reconnected',()=>{if(allowed(s)){s.reconnecting=false;paint();}});
